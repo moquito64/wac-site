@@ -13,6 +13,19 @@
   --font-serif: 'EB Garamond', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Code highlighting (Shiki css-variables theme), drawn from the palette */
+  --astro-code-foreground: var(--text);
+  --astro-code-background: var(--ink-raised);
+  --astro-code-token-comment: var(--text-faint);
+  --astro-code-token-keyword: var(--starlight);
+  --astro-code-token-constant: var(--starlight);
+  --astro-code-token-string: var(--brass);
+  --astro-code-token-string-expression: var(--brass);
+  --astro-code-token-function: var(--text);
+  --astro-code-token-parameter: var(--text-muted);
+  --astro-code-token-punctuation: var(--text-muted);
+  --astro-code-token-link: var(--starlight);
 }
 
 *,

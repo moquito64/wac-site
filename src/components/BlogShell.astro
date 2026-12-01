@@ -1,0 +1,114 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description, type } = Astro.props;
+---
+
+<Layout title={title} description={description} type={type}>
+  <nav class="topbar" aria-label="Site">
+    <a href="/" class="home">✦ &nbsp;Sebastian Javier Blanchette</a>
+    <span class="links">
+      <a href="/blog/">Writings</a>
+      <a href="/blog/rss.xml">RSS</a>
+    </span>
+  </nav>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <p class="colophon">
+        ✦ &nbsp;scripta manent
+        <span class="coords">α UMi · RA 02ʰ 31ᵐ · Dec +89° 15′</span>
+      </p>
+      <p class="fine-print">
+        &copy; 2026 Sebastian Javier Blanchette ·
+        <a href="mailto:sblanchette@penwulf.com">sblanchette@penwulf.com</a>
+      </p>
+    </div>
+  </footer>
+</Layout>
+
+<style>
+  .topbar {
+    max-width: 41rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+  }
+
+  .topbar a {
+    color: var(--text-faint);
+    text-decoration: none;
+  }
+
+  .topbar a:hover {
+    color: var(--brass);
+  }
+
+  .topbar .home {
+    color: var(--brass);
+  }
+
+  .links {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  main {
+    max-width: 41rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  footer {
+    margin-top: 6rem;
+    border-top: 1px solid var(--hairline);
+    background: var(--ink-raised);
+  }
+
+  .footer-inner {
+    max-width: 41rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 2.5rem;
+  }
+
+  .colophon {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: var(--brass);
+    margin: 0 0 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .coords {
+    color: var(--text-faint);
+  }
+
+  .fine-print {
+    font-size: 0.8rem;
+    color: var(--text-faint);
+    margin: 0;
+  }
+
+  .fine-print a {
+    color: var(--text-faint);
+  }
+</style>

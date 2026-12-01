@@ -1,0 +1,181 @@
+---
+import { render } from 'astro:content';
+import BlogShell from '../../components/BlogShell.astro';
+import { formatDate, getPosts, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BlogShell
+  title={`${post.data.title} · Sebastian Javier Blanchette`}
+  description={post.data.description}
+  type="article"
+>
+  <article>
+    <header class="post-header">
+      <p class="section-label">
+        <time datetime={post.data.date?.toISOString()}>{formatDate(post.data.date)}</time>
+        {post.data.tags.length > 0 && <span> &nbsp;·&nbsp; {post.data.tags.join(' · ')}</span>}
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="lede">{post.data.description}</p>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <p class="end">
+      <span class="fleuron">✦</span>
+      <a href="/blog/">All writings</a>
+    </p>
+  </article>
+</BlogShell>
+
+<style>
+  .post-header {
+    padding: 5rem 0 2.5rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 2.5rem;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    border-top: 1px solid var(--hairline);
+    padding-top: 1.25rem;
+    margin: 0 0 2rem;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(2.2rem, 5.5vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .lede {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 1.5rem 0 0;
+  }
+
+  /* Rendered Markdown */
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    color: var(--text-muted);
+    margin: 0 0 1.25rem;
+  }
+
+  .prose :global(strong) {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .prose :global(h2) {
+    font-size: 1.75rem;
+    margin: 3.5rem 0 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .prose :global(h3) {
+    font-size: 1.3rem;
+    margin: 2.5rem 0 1rem;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.25rem;
+  }
+
+  .prose :global(li) {
+    margin: 0 0 0.5rem;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--brass);
+  }
+
+  .prose :global(blockquote) {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.15rem;
+    margin: 0 0 1.25rem;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--hairline-strong);
+  }
+
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--text);
+  }
+
+  .prose :global(:not(pre) > code) {
+    background: var(--ink-raised);
+    border: 1px solid var(--hairline);
+    padding: 0.1em 0.35em;
+  }
+
+  .prose :global(pre) {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    padding: 1.1rem 1.25rem;
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--hairline);
+    overflow-x: auto;
+  }
+
+  .prose :global(hr) {
+    border: none;
+    border-top: 1px solid var(--hairline);
+    margin: 3rem 0;
+  }
+
+  .end {
+    margin: 4rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    display: flex;
+    gap: 1rem;
+  }
+
+  .fleuron {
+    color: var(--brass);
+  }
+
+  .end a {
+    color: var(--text-faint);
+  }
+</style>

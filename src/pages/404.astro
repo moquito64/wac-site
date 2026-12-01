@@ -1,0 +1,49 @@
+---
+import BlogShell from '../components/BlogShell.astro';
+---
+
+<BlogShell title="Not found · Sebastian Javier Blanchette" description="This page does not exist.">
+  <header class="lost">
+    <p class="section-label">Error &nbsp;·&nbsp; CDIV</p>
+    <h1>Off the map</h1>
+    <p class="lede">
+      Nothing lives at this address. The North Star is still where it was:
+      <a href="/">start from the beginning</a>, or read the
+      <a href="/blog/">writings</a>.
+    </p>
+  </header>
+</BlogShell>
+
+<style>
+  .lost {
+    padding: 6rem 0 2rem;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    border-top: 1px solid var(--hairline);
+    padding-top: 1.25rem;
+    margin: 0 0 2rem;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(2.4rem, 6vw, 3.2rem);
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .lede {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 1.5rem 0 0;
+  }
+</style>
