@@ -1,6 +1,7 @@
 ---
 title: "Letting agents use secrets they never see"
 description: "How I give coding agents API tokens in my homelab without the values landing in their context: snake run, --redact, and Bitwarden as the sync layer."
+date: 2026-12-01
 tags: [homelab, security, agents, go]
 ---
 
