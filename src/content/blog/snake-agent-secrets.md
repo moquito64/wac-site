@@ -27,9 +27,70 @@ recommendation for how a team or a production system should handle secrets.
 If you need that, use a real secrets manager with audit logs and short-lived
 credentials.
 
+## Where it started: Skate
+
+Snake owes its shape to [Skate](https://github.com/charmbracelet/skate), a
+small tool from [Charm](https://charm.land/), the people behind Bubble Tea
+and a lot of the nicer terminal tools I use. Skate calls itself "a personal
+key-value store", and that's exactly what it is:
+
+```bash
+skate set kitty meow
+skate get kitty
+skate list @work-stuff
+```
+
+You `set` a value, `get` it back, `list` what's there, and split things into
+separate databases with `key@db`. Binary data goes in on stdin, Unicode just
+works, and `skate list` pipes cleanly into other tools.
+
+Skate used to be more than that. Up to v0.2.2 it ran on Charm Cloud: values
+were encrypted on the client, synced through Charm's servers (or your own, if
+you self-hosted), and `skate link` joined machines together, with SSH keys as
+your identity. Skate v1.0.0 went local-only, and Charm sunset Charm Cloud on
+29 November 2024, with a migration script in the release notes for getting
+your data out of the old version.
+
+Today Skate is a local store on BadgerDB, and it's still maintained. v1.1.0
+came out in September 2026 with a `--copy` flag for the clipboard, command
+aliases, and a `--store` flag (or `SKATE_STORE`) to choose where the data
+lives. Its README suggests keeping passwords in their own database, but as
+far as I can tell from the source, the local store isn't encrypted at rest.
+
+### What snake borrowed
+
+Pretty much the whole command line. `set`, `get`, `list`, `list-dbs` and
+`delete`, the `key@db` addressing, the `list` flags (`-k`, `-v`, `-r`, `-d`,
+`-b`), binary values on stdin, and even the examples: snake's README still
+has kitty, meow and penelope's marmalade, because they were good examples. If
+you know Skate, you already know half of snake. None of Skate's code is in
+snake, though. It's the same interface, written again from scratch.
+
+The other thing I took is an idea from Skate's own README, a section called
+"Keep secrets out of your scripts". Snake is that idea pushed one step
+further: keep secrets out of the agent's context too.
+
+### Where snake went its own way
+
+Skate's interface hands the value back to you, as in `$(skate get gh_token)`
+in a script. That's the right shape for a person at a keyboard and the wrong
+one for an agent, and closing that gap is what the rest of this post is
+about. The differences:
+
+- **Encrypted at rest.** Snake encrypts every value locally, with a key tied
+  to an identity key on each machine.
+- **Sync.** Skate syncs nothing now, and I needed my secrets on several
+  machines. Snake syncs through Bitwarden (more on that below).
+- **Running commands instead of printing values.** `snake run` and
+  `--redact` have no equivalent in Skate.
+- **Safety nets for secrets.** Tombstones so deletes propagate, a history of
+  old values with `snake restore`, backups, and `snake doctor` to check a
+  machine's setup.
+- **Storage.** SQLite instead of BadgerDB.
+
 ## What snake is
 
-Snake started life as a `skate`-style key/value CLI for my own secrets:
+The everyday commands are still Skate's:
 
 ```bash
 snake set kitty meow
@@ -137,6 +198,12 @@ I have secrets on several machines, so snake needs sync. My first version had
 its own relay server: a public endpoint, invite-based registration, per-peer
 encryption. It worked, and I deleted it. It was another internet-facing
 service to patch and monitor, guarding the most sensitive data I have.
+
+In hindsight, that relay was a small homemade Charm Cloud: Ed25519 keys for
+identity, encryption on the client, a server in the middle. Charm shut theirs
+down in 2024 to keep their team focused on bigger projects. If a company that
+builds this stuff for a living doesn't want to run that service, I probably
+shouldn't either.
 
 Bitwarden already syncs encrypted data between my devices, so now snake
 syncs through it using the official `bw` CLI:
